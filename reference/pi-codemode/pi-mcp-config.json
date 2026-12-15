@@ -1,0 +1,28 @@
+{
+  "$schema": "https://pi.dev/schemas/mcp.json",
+  "comment": "Pi Agent (@earendil-works/pi-mcp 1.10.0) default codemode exposure manifest (Anthropic #7 MCP-as-Code)",
+  "defaults": {
+    "exposure": "codemode",
+    "timeoutMs": 30000
+  },
+  "servers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "exposure": "codemode",
+      "summary": "Pull requests, diffs, issues, and workflow runs (exposed via tools.github.* inside QuickJS)"
+    },
+    "sentry": {
+      "command": "npx",
+      "args": ["-y", "@sentry/mcp-server"],
+      "exposure": "codemode",
+      "summary": "Production errors, stack traces, and release health (exposed via tools.sentry.* inside QuickJS)"
+    },
+    "postgres": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres"],
+      "exposure": "codemode",
+      "summary": "Read-only schema inspection and EXPLAIN queries (exposed via tools.postgres.* inside QuickJS)"
+    }
+  }
+}
