@@ -1,63 +1,62 @@
-# Anthropic Agent Harness Lab (`LangChain Deep Agents` 구현체)
+# Anthropic Agent Harness Lab
 
-앤트로픽 엔지니어링 20편(`docs/01-source-analysis.md`)과 한국어 강의 커리큘럼(`docs/02-lecture-curriculum.md` Module 7 Lab 1~4), 그리고 프레임워크 비교안(`docs/03-framework-comparison.md` 7절 **선택지 A + 절충안 C**)을 **실제로 실행·검증 가능한 `deepagents` (Python) 프로젝트**로 구축한 실습 저장소입니다.
-
-- **메인 구현**: LangChain Deep Agents (`deepagents==0.7.53`, `langchain==1.7.0`, `langgraph==1.3.3`)
-- **비교 레퍼런스(절충안 C)**: Pi Agent (`@earendil-works/pi-codemode`, `@earendil-works/pi-mcp`) MCP-as-Code 패턴 및 `tool_call` 훅 대조 코드 (`reference/pi-codemode/`)
-- **실행 모드 2종**:
-  1. **기본(오프라인 결정론적 검증)**: 외부 API 키 없이 `ScriptedChatModel`로 하네스 개입·스킬/도구 점진 공개·서브에이전트 격리·루브릭 반려/재시도·프로파일 ablation·`tool_call` 안전 차단·`pass@k`/`pass^k`를 100% 실제 실행·검증합니다.
-  2. **실제 LLM 모드 (`--live`)**: 환경변수(`ANTHROPIC_API_KEY` 또는 `OPENAI_API_KEY`, 선택적 `HARNESS_LAB_MODEL`)를 주면 동일한 Deep Agents 그래프가 실제 LLM으로 실행됩니다.
+`@kaigooddev` 로드맵 기반 **앤트로픽(Anthropic) 엔지니어링 아티클 20편 전체 한국어 완역본(원문 시각 자료 포함)**, **한국어 심층 강의(Module 0~7 + Pi-from-Scratch 5단계)**, 그리고 이를 실제로 실행·계측·검증하는 **두 개의 실습 트랙(`LangChain Deep Agents` Python + `Pi Agent` TypeScript)**을 통합한 저장소입니다.
 
 ---
 
-## 프로젝트 구조
+## 저장소 4대 구성
+
+| 구성 | 경로 | 설명 |
+|---|---|---|
+| **1. 앤트로픽 원문 20편 완역본** | [`translations/README.md`](./translations/README.md) | 5개 챕터 20편(`01`~`20`) 전문 완역 + 원문 그림·다이어그램·영상(`translations/assets/01`~`20`) |
+| **2. 에이전트 하네스 심층 강의** | [`lectures/INDEX.md`](./lectures/INDEX.md) | Module 0~7 커리큘럼(이론·실전 실패 모드·Ablation 기준·Design Critique) |
+| **3. Deep Agents 실습 (Lab 1~4)** | [`src/harness_lab/`](./src/harness_lab/) · [`labs/run_all.py`](./labs/run_all.py) | `deepagents` (`0.7.53`) Python 기반 완제품 미들웨어 하네스 구축 및 `pytest` 13건 검증 |
+| **4. Pi Agent 5단계 구축 & 강의** | [`pi-harness/README.md`](./pi-harness/README.md) · [`lectures/pi-from-scratch/INDEX.md`](./lectures/pi-from-scratch/INDEX.md) | `@earendil-works/pi-coding-agent` (`1.10.0`) + `quickjs-wasi` 최소 코어(`Stage 0`→`Stage 4`) 바닥부터 구축 + Vitest 6파일 9건 검증 |
+
+- **설계 문서·리포트**: [`docs/01-source-analysis.md`](./docs/01-source-analysis.md), [`docs/02-lecture-curriculum.md`](./docs/02-lecture-curriculum.md), [`docs/03-framework-comparison.md`](./docs/03-framework-comparison.md), [`docs/04-build-and-verification.md`](./docs/04-build-and-verification.md)
+- **비교 레퍼런스(절충안 C)**: [`reference/pi-codemode/`](./reference/pi-codemode/)
+
+---
+
+## 전체 디렉터리 구조
 
 ```text
 anthropic-agent-harness-lab/
-├── docs/
-│   ├── 01-source-analysis.md            # 원문 20편 분석 (읽기 전용)
-│   ├── 02-lecture-curriculum.md         # 7모듈 커리큘럼 & Lab 1~4 계약 (읽기 전용)
-│   ├── 03-framework-comparison.md       # Deep Agents vs Pi Agent 비교안 (읽기 전용)
-│   └── 04-build-and-verification.md     # 구축 가이드·실측 검증 수치·[사실 vs 가설] 리포트
-├── pyproject.toml                       # 로컬 .venv 의존성 및 pytest 설정
-├── memory/
-│   └── AGENTS.md                        # MemoryMiddleware 주입용 영구 프로젝트 규율
-├── skills/                              # Agent Skills 3단계 점진적 공개 (Level 1/2/3)
-│   ├── repo-audit/                      # SKILL.md(include_tools: deep_audit_scan) + references/ + scripts/
-│   └── eval-triage/                     # SKILL.md(include_tools: inspect_transcript_digest) + references/ + scripts/
-├── src/harness_lab/
-│   ├── config.py                        # 경로·백엔드·환경변수 설정
-│   ├── models.py                        # ScriptedChatModel + build_chat_model(live/scripted)
-│   ├── tools/
-│   │   ├── concise_tools.py             # ResponseFormat(concise/detailed), Poka-yoke, 스킬 연동 도구
-│   │   └── codemode_tools.py            # 36개 defer_loading 카탈로그 + >200KB 대용량 코드 필터링
-│   ├── middleware/
-│   │   ├── telemetry_probe.py           # 모델 호출·도구 노출·프리픽스 해시 계측 미들웨어
-│   │   └── auto_mode_guard.py           # 3-Tier + 2단계 reasoning-blind tool_call 안전 분류기 + 회로 차단기
-│   ├── harness/
-│   │   ├── builder.py                   # create_deep_agent 조립기 + BackendProtocol 교체
-│   │   ├── profiles.py                  # HarnessProfile 등록(sonnet-full vs opus-slim) + 필수 스캐폴딩 가드 검증
-│   │   ├── long_running.py              # Initializer/Coding 세션 이어달리기(feature_list.json, claude-progress.txt)
-│   │   └── evaluator.py                 # RubricMiddleware 적대적 Grader 팩토리
-│   └── evals/
-│       ├── metrics.py                   # 비편향 pass@k 및 일관성 pass^k 수식
-│       ├── tasks.py                     # 24개 양·음성 균형(12+12) 평가 태스크
-│       ├── graders.py                   # outcome state_check + 차원 분리 채점기(unknown 탈출구)
-│       └── runner.py                    # 트라이얼 격리 러너 + 1x vs 3x 리소스 상한 노이즈 비교
-├── labs/
-│   ├── lab1_context_aci_skills.py       # Lab 1: 컨텍스트·ACI·도구/스킬 점진 공개
-│   ├── lab2_long_running_subagents.py   # Lab 2: feature_list 상태 관리·격리 서브에이전트
-│   ├── lab3_evaluator_ablation.py       # Lab 3: 적대적 Evaluator 루프·Backend 교체·HarnessProfile ablation
-│   ├── lab4_safety_and_evals.py         # Lab 4: reasoning-blind 안전 분류기·pass@k/pass^k·1x vs 3x 노이즈
-│   └── run_all.py                       # Lab 1~4 통합 실행기
-├── reference/
-│   └── pi-codemode/                     # 절충안 C: Pi Agent MCP-as-Code & tool_call 훅 비교 레퍼런스
-└── tests/                               # pytest 전체 회귀 스위트 (13개 테스트)
+├── translations/                        # 1. 앤트로픽 원문 20편 그림 포함 한국어 완역본
+│   ├── README.md                        # 5개 챕터·20편 전체 목차 및 학습 트랙
+│   ├── 01-building-effective-agents.md ... 20-redesigning-source-control.md
+│   └── assets/01/ ... 20/               # 원문 그림·차트·다이어그램·영상
+├── lectures/                            # 2. 한국어 심층 강의
+│   ├── INDEX.md                         # Module 0 ~ 7 전체 목차
+│   ├── module-00-orientation.md ... module-07-capstone-labs.md
+│   └── pi-from-scratch/                 # Pi Agent 5단계 바닥부터 구축 강의
+│       ├── INDEX.md                     # Stage 0 ~ 4 로드맵 및 실측 요약
+│       └── stage-00-bare-core.md ... stage-04-safety-and-evals.md
+├── docs/                                # 분석·커리큘럼·프레임워크 비교·실측 리포트
+├── src/harness_lab/                     # 3. LangChain Deep Agents (Python) 구현체
+│   ├── config.py, models.py             # ScriptedChatModel + build_chat_model(live/scripted)
+│   ├── tools/                           # concise_tools.py, codemode_tools.py
+│   ├── middleware/                      # telemetry_probe.py, auto_mode_guard.py
+│   ├── harness/                         # builder.py, profiles.py, long_running.py, evaluator.py
+│   └── evals/                           # metrics.py, tasks.py(24개), graders.py, runner.py
+├── labs/                                # Deep Agents Lab 1~4 실행기
+├── tests/                               # Deep Agents pytest 회귀 스위트 (13개 테스트)
+├── memory/ & skills/                    # Deep Agents MemoryMiddleware & SKILL.md
+├── reference/pi-codemode/               # Pi Agent MCP-as-Code & tool_call 훅 비교 레퍼런스
+└── pi-harness/                          # 4. Pi Agent 최소 코어 5단계 구축 (TypeScript)
+    ├── .agents/skills/ & AGENTS.md      # Pi Agent Skills 점진적 공개 & 프로젝트 규율
+    ├── src/core/                        # runtime.ts, telemetry.ts, tokens.ts
+    ├── src/extensions/                  # aci-tools, long-running-relay, isolated-subagent, adversarial-evaluator, model-ablation, auto-mode-gate
+    ├── src/evals/                       # tasks.ts(24개), metrics.ts, runner.ts
+    ├── src/stages/ & src/run-all.ts     # stage0 ~ stage4 & 통합 실행기
+    └── tests/                           # Vitest 회귀 스위트 (6파일 9건)
 ```
 
 ---
 
-## 빠른 시작 (로컬 격리 `.venv`)
+## 빠른 시작: 트랙 1 — LangChain Deep Agents (Python)
+
+외부 API 키 없이 `ScriptedChatModel`로 결정론적 검증이 가능하며, `--live` 플래그와 API 키를 주면 실제 LLM으로 실행됩니다.
 
 ```bash
 cd /Users/sungwoon/ai-projects/anthropic-agent-harness-lab
@@ -67,10 +66,10 @@ uv venv .venv --python 3.14
 uv pip install --python .venv/bin/python deepagents pytest pydantic
 uv pip install --python .venv/bin/python --no-deps -e .
 
-# 2. 전체 pytest 검증 실행
+# 2. 전체 pytest 검증 실행 (13개 테스트)
 .venv/bin/pytest -v
 
-# 3. Lab 1~4 개별 또는 통합 실행 (API 키 없이 결정론적 실행)
+# 3. Lab 1~4 개별 또는 통합 실행 (오프라인 결정론적 모드)
 .venv/bin/python -m labs.lab1_context_aci_skills
 .venv/bin/python -m labs.lab2_long_running_subagents
 .venv/bin/python -m labs.lab3_evaluator_ablation
@@ -92,4 +91,37 @@ export HARNESS_LAB_MODEL="openai:gpt-5.4"
 .venv/bin/python -m labs.lab3_evaluator_ablation --live --model openai:gpt-5.4
 ```
 
-상세한 아키텍처 설명, 실측 수치, 그리고 **[증명된 사실] vs [가설]** 구분은 `docs/04-build-and-verification.md`를 참고하세요.
+---
+
+## 빠른 시작: 트랙 2 — Pi Agent 최소 코어 5단계 구축 (TypeScript)
+
+`@earendil-works/pi-coding-agent` (`1.10.0`)와 `@earendil-works/pi-codemode` (`quickjs-wasi`) 위에서 빈 코어(`Stage 0`)부터 단계별로 하네스를 깎아 붙이는 트랙입니다. 기본 실행은 오프라인 결정론적 `fauxProvider`를 사용하며, `--live` 플래그로 실제 LLM 호출 전환이 가능합니다.
+
+```bash
+cd /Users/sungwoon/ai-projects/anthropic-agent-harness-lab/pi-harness
+
+# 1. 의존성 설치
+npm install
+
+# 2. 타입체크 & 전체 테스트 실행 (Vitest 6파일 9건)
+npm run typecheck
+npm test
+
+# 3. Stage 0 ~ Stage 4 개별 또는 통합 실행
+npm run stage:0
+npm run stage:1
+npm run stage:2
+npm run stage:3
+npm run stage:4
+npm run run:all
+
+# 4. 실제 LLM으로 실행하기 (--live)
+ANTHROPIC_API_KEY="sk-ant-..." npm run stage:1 -- --live --model anthropic/claude-sonnet-4-6
+```
+
+---
+
+## 검증 범위 및 사실/가설 구분
+
+- **오프라인 결정론적 검증 (`[실측 사실]`)**: Deep Agents `pytest` 13건 및 `pi-harness` `vitest` 6파일 9건·`npm run run:all`은 모두 오프라인 `ScriptedChatModel` / `fauxProvider`로 실제 실행·검증되었습니다.
+- **미실측 영역 (`[가설]`)**: 오프라인 환경에서 수행하지 않은 실 LLM(`--live`) 장기 호출 품질 및 실 Docker 컨테이너 메모리 상한(`1x` vs `3x`) 실측은 각 강의 및 [`docs/04-build-and-verification.md`](./docs/04-build-and-verification.md), [`lectures/pi-from-scratch/INDEX.md`](./lectures/pi-from-scratch/INDEX.md)에 `[가설]`로 분리 표기되어 있습니다.

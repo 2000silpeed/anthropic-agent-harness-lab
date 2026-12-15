@@ -1,0 +1,35 @@
+{
+  "name": "pi-harness-from-scratch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Step-by-step Pi Agent harness built from bare core (Stage 0 -> Stage 4) mapping Anthropic's 20 engineering articles",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "vitest run",
+    "stage:0": "tsx src/stages/stage0-bare-core.ts",
+    "stage:1": "tsx src/stages/stage1-aci-skills-codemode.ts",
+    "stage:2": "tsx src/stages/stage2-relay-subagents.ts",
+    "stage:3": "tsx src/stages/stage3-evaluator-ablation.ts",
+    "stage:4": "tsx src/stages/stage4-safety-evals.ts",
+    "run:all": "tsx src/run-all.ts"
+  },
+  "dependencies": {
+    "@earendil-works/pi-agent-core": "1.10.0",
+    "@earendil-works/pi-ai": "1.10.0",
+    "@earendil-works/pi-codemode": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@earendil-works/pi-schema": "1.10.0",
+    "typebox": "1.3.27"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

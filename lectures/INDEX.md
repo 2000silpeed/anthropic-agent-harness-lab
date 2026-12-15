@@ -76,4 +76,7 @@
 
 - **1회독(설계 감각 확립)**: `Module 0 → Module 1 → Module 2 → Module 3 → Module 4 → Module 5 → Module 6` 순서로 읽되, 각 모듈의 **Design Critique**를 먼저 스스로 답해 본 뒤 판단 가이드를 대조한다.
 - **실습 결합(구축과 계측)**: 이론을 끝낸 뒤 `Module 7`의 4단계 Lab을 **LangChain Deep Agents (`deepagents` Python)** 기반으로 구현·계측한다. 단, `Module 2`(MCP-as-Code)와 `Module 3`(최소 코어 vs 완제품 미들웨어)에서는 **Pi Agent (`@earendil-works/pi-codemode`, `@earendil-works/pi-mcp`, `ExtensionAPI`)** 비교 코드와 설계 철학을 나란히 대조해 "프레임워크 종속"이 아닌 "원리 중심"의 판단력을 유지한다.
+- **연계 자료**:
+  - 앤트로픽 원문 20편 그림 포함 한국어 완역본: [translations/README.md](../translations/README.md)
+  - Pi Agent 최소 코어 5단계 바닥부터 구축 강의 & 실행 스위트: [pi-from-scratch/INDEX.md](./pi-from-scratch/INDEX.md) · [pi-harness/README.md](../pi-harness/README.md)
 - **실무 적용 규율 (`[가설]` 검증 원칙)**: 사내 프로젝트에 하네스 구성요소를 하나 붙일 때마다 **(1) 이 구성요소가 제거하려는 구체적 실패 모드 1건**, **(2) 제거했을 때 악화되는 계측 지표 1건**, **(3) 다음 모델 출시 시 ablation 재검증 일정**을 기록하지 못하면 도입하지 않는다.
